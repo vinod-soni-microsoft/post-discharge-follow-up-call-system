@@ -1,0 +1,90 @@
+[
+  {
+    "id": "P-10234",
+    "name": "Maria Garcia",
+    "age": 67,
+    "phone": "+15551234567",
+    "diagnosis": "Hip Replacement Surgery",
+    "dischargeDate": "2026-04-28",
+    "physician": "Dr. Sarah Chen",
+    "ward": "Orthopedics",
+    "status": "pending"
+  },
+  {
+    "id": "P-10235",
+    "name": "James Wilson",
+    "age": 54,
+    "phone": "+15559876543",
+    "diagnosis": "Cardiac Stent Placement",
+    "dischargeDate": "2026-04-29",
+    "physician": "Dr. Michael Patel",
+    "ward": "Cardiology",
+    "status": "pending"
+  },
+  {
+    "id": "P-10236",
+    "name": "Linda Thompson",
+    "age": 72,
+    "phone": "+15552468135",
+    "diagnosis": "Pneumonia Recovery",
+    "dischargeDate": "2026-04-27",
+    "physician": "Dr. Emily Russo",
+    "ward": "Pulmonology",
+    "status": "pending"
+  },
+  {
+    "id": "P-10237",
+    "name": "Robert Johnson",
+    "age": 45,
+    "phone": "+15553692581",
+    "diagnosis": "Appendectomy",
+    "dischargeDate": "2026-04-30",
+    "physician": "Dr. David Kim",
+    "ward": "General Surgery",
+    "status": "pending"
+  },
+  {
+    "id": "P-10238",
+    "name": "Patricia Davis",
+    "age": 61,
+    "phone": "+15557531948",
+    "diagnosis": "Knee Arthroscopy",
+    "dischargeDate": "2026-04-29",
+    "physician": "Dr. Sarah Chen",
+    "ward": "Orthopedics",
+    "status": "pending"
+  },
+  {
+    "id": "P-10239",
+    "name": "David Martinez",
+    "age": 58,
+    "phone": "+15558527419",
+    "diagnosis": "Diabetic Ketoacidosis",
+    "dischargeDate": "2026-04-26",
+    "physician": "Dr. Lisa Wong",
+    "ward": "Endocrinology",
+    "status": "pending"
+  },
+  {
+    "id": "P-10240",
+    "name": "Susan Anderson",
+    "age": 76,
+    "phone": "+15551597534",
+    "diagnosis": "Congestive Heart Failure",
+    "dischargeDate": "2026-04-25",
+    "physician": "Dr. Michael Patel",
+    "ward": "Cardiology",
+    "status": "pending"
+  },
+  {
+    "id": "P-10241",
+    "name": "Michael Brown",
+    "age": 39,
+    "phone": "+15553571598",
+    "diagnosis": "Gallbladder Removal",
+    "dischargeDate": "2026-04-30",
+    "physician": "Dr. David Kim",
+    "ward": "General Surgery",
+    "status": "pending"
+  }
+]

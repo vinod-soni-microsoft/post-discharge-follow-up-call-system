@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Post-Discharge Follow-up Calls</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #e8f0fe 0%, #f0f4f8 50%, #e5eaf0 100%);
+      min-height: 100vh;
+      color: #1a1a2e;
+    }
+
+    /* === TOP NAV BAR === */
+    .top-bar {
+      background: linear-gradient(135deg, #003366 0%, #0078d4 100%);
+      color: #fff;
+      padding: 0 32px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 12px rgba(0,51,102,0.18);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .top-bar-logo {
+      width: 32px; height: 32px;
+      background: rgba(255,255,255,0.15);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .top-bar-logo svg { width: 20px; height: 20px; fill: #fff; }
+    .top-bar h1 { font-size: 1.05rem; font-weight: 600; letter-spacing: 0.02em; }
+    .top-bar-right { font-size: 0.8rem; opacity: 0.8; }
+
+    /* === LAYOUT === */
+    .layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 24px;
+      max-width: 1280px;
+      margin: 24px auto;
+      padding: 0 24px;
+    }
+
+    /* === STATS ROW === */
+    .stats-row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .stat-card {
+      background: #fff;
+      border-radius: 10px;
+      padding: 18px 20px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .stat-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .stat-icon svg { width: 22px; height: 22px; }
+    .stat-icon.blue   { background: #e8f4fd; }
+    .stat-icon.blue svg { fill: #0078d4; }
+    .stat-icon.green  { background: #e6f7ed; }
+    .stat-icon.green svg { fill: #28a745; }
+    .stat-icon.orange { background: #fff4e5; }
+    .stat-icon.orange svg { fill: #e07b00; }
+    .stat-icon.purple { background: #f0e8fd; }
+    .stat-icon.purple svg { fill: #7b2ff2; }
+    .stat-info .stat-value { font-size: 1.5rem; font-weight: 700; color: #1a1a2e; }
+    .stat-info .stat-label { font-size: 0.78rem; color: #777; margin-top: 2px; }
+
+    /* === PATIENT TABLE PANEL === */
+    .panel {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      overflow: hidden;
+    }
+    .panel-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid #eef1f5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .panel-header h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #003366;
+    }
+    .search-box {
+      display: flex; align-items: center; gap: 8px;
+      background: #f5f7fa;
+      border: 1px solid #dfe3ea;
+      border-radius: 6px;
+      padding: 6px 12px;
+      width: 240px;
+    }
+    .search-box svg { width: 16px; height: 16px; fill: #999; flex-shrink: 0; }
+    .search-box input {
+      border: none; background: none; outline: none;
+      font-size: 0.85rem; color: #333; width: 100%;
+    }
+
+    /* === TABLE === */
+    .patient-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .patient-table thead th {
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: #8899aa;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      padding: 12px 16px;
+      background: #fafbfc;
+      border-bottom: 1px solid #eef1f5;
+    }
+    .patient-table tbody tr {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .patient-table tbody tr:hover {
+      background: #f0f7ff;
+    }
+    .patient-table tbody tr.selected {
+      background: #e0f0ff;
+      box-shadow: inset 3px 0 0 #0078d4;
+    }
+    .patient-table td {
+      padding: 14px 16px;
+      font-size: 0.875rem;
+      border-bottom: 1px solid #f0f2f5;
+      vertical-align: middle;
+    }
+    .patient-name-cell {
+      display: flex; align-items: center; gap: 10px;
+    }
+    .avatar {
+      width: 34px; height: 34px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700; color: #fff; flex-shrink: 0;
+    }
+    .patient-name-text .pname { font-weight: 600; color: #1a1a2e; }
+    .patient-name-text .pid { font-size: 0.75rem; color: #999; }
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .badge-pending { background: #fff4e5; color: #b35c00; }
+    .badge-called  { background: #e6f7ed; color: #1a7f37; }
+    .badge-urgent  { background: #fde8e8; color: #c0392b; }
+    .days-since { font-weight: 600; }
+
+    /* === RIGHT SIDEBAR === */
+    .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+    .call-panel {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      padding: 24px;
+    }
+    .call-panel h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #003366;
+      margin-bottom: 18px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .call-panel h3 svg { width: 20px; height: 20px; fill: #0078d4; }
+
+    .selected-patient-card {
+      background: #f5f9ff;
+      border: 1px solid #d0e3f7;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 18px;
+      display: none;
+    }
+    .selected-patient-card.visible { display: block; }
+    .sp-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 8px;
+    }
+    .sp-name { font-weight: 700; font-size: 1rem; color: #003366; }
+    .sp-id   { font-size: 0.78rem; color: #888; }
+    .sp-details {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px;
+      font-size: 0.8rem; color: #555;
+    }
+    .sp-details dt { color: #999; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
+    .sp-details dd { font-weight: 600; margin: 0 0 4px; }
+
+    .empty-state {
+      text-align: center;
+      padding: 24px 16px;
+      color: #aaa;
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+    .empty-state svg { width: 40px; height: 40px; fill: #ccc; margin-bottom: 10px; }
+
+    .form-group { margin-bottom: 14px; }
+    .form-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 5px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccd6e0;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      color: #222;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-group input:focus {
+      border-color: #0078d4;
+      box-shadow: 0 0 0 3px rgba(0,120,212,0.12);
+    }
+    .form-group .hint {
+      font-size: 0.72rem;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .call-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #0078d4 0%, #005ea6 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 13px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: opacity 0.2s, transform 0.1s;
+      margin-top: 6px;
+    }
+    .call-btn:hover { opacity: 0.92; }
+    .call-btn:active { transform: scale(0.98); }
+    .call-btn:disabled {
+      background: #bbb;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+    .call-btn svg { width: 18px; height: 18px; fill: #fff; }
+
+    /* === FLOW PANEL === */
+    .flow-panel {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      padding: 22px 24px;
+    }
+    .flow-panel h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #666;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 14px;
+    }
+    .flow-steps { display: flex; flex-direction: column; gap: 12px; }
+    .step { display: flex; align-items: flex-start; gap: 10px; font-size: 0.82rem; color: #555; }
+    .step-num {
+      width: 22px; height: 22px;
+      background: #0078d4; color: #fff;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 700; flex-shrink: 0; margin-top: 1px;
+    }
+    .step-text strong { color: #333; }
+    .nurse-note {
+      margin-top: 14px;
+      background: #fff4e5;
+      border-left: 3px solid #e07b00;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      color: #7a4300;
+      line-height: 1.5;
+    }
+
+    /* === TOAST === */
+    .toast {
+      position: fixed;
+      bottom: 24px; right: 24px;
+      background: #003366;
+      color: #fff;
+      padding: 14px 22px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.18);
+      display: none;
+      z-index: 200;
+      animation: slideUp 0.3s ease;
+    }
+    .toast.show { display: flex; align-items: center; gap: 10px; }
+    .toast svg { width: 20px; height: 20px; fill: #4fc3f7; flex-shrink: 0; }
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    /* === FOOTER === */
+    .footer {
+      grid-column: 1 / -1;
+      text-align: center;
+      font-size: 0.75rem;
+      color: #aaa;
+      padding: 8px 0 20px;
+    }
+
+    /* === RESPONSIVE === */
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 600px) {
+      .stats-row { grid-template-columns: 1fr; }
+      .top-bar { padding: 0 16px; }
+      .layout { padding: 0 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV BAR -->
+  <div class="top-bar">
+    <div class="top-bar-left">
+      <div class="top-bar-logo">
+        <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 3c1.93 0 3.5 1.57 3.5 3.5S13.93 13 12 13s-3.5-1.57-3.5-3.5S10.07 6 12 6zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 15.82 9.64 15 12 15s4.53.82 6.24 2.19c.48.38.76.97.76 1.58V19z"/></svg>
+      </div>
+      <h1>Post-Discharge Follow-up System</h1>
+    </div>
+    <div class="top-bar-right" id="dateDisplay"></div>
+  </div>
+
+  <div class="layout">
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total Patients</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statPending">0</div>
+          <div class="stat-label">Pending Calls</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statCalled">0</div>
+          <div class="stat-label">Calls Completed</div>
+        </div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <svg viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+        </div>
+        <div class="stat-info">
+          <div class="stat-value" id="statOverdue">0</div>
+          <div class="stat-label">Overdue (&gt; 3 days)</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENT TABLE -->
+    <div class="panel">
+      <div class="panel-header">
+        <h2>Discharged Patients</h2>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0016 9.5 6.5 6.5 0 109.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" id="searchInput" placeholder="Search patients..." />
+        </div>
+      </div>
+      <table class="patient-table">
+        <thead>
+          <tr>
+            <th>Patient</th>
+            <th>Diagnosis</th>
+            <th>Ward</th>
+            <th>Discharged</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="patientTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- RIGHT SIDEBAR -->
+    <div class="sidebar">
+      <!-- Call Panel -->
+      <div class="call-panel">
+        <h3>
+          <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+          Initiate Follow-up Call
+        </h3>
+
+        <div class="selected-patient-card" id="selectedPatientCard">
+          <div class="sp-row">
+            <span class="sp-name" id="spName"></span>
+            <span class="sp-id" id="spId"></span>
+          </div>
+          <dl class="sp-details">
+            <dt>Diagnosis</dt>
+            <dd id="spDiagnosis"></dd>
+            <dt>Physician</dt>
+            <dd id="spPhysician"></dd>
+            <dt>Discharged</dt>
+            <dd id="spDischarge"></dd>
+            <dt>Ward</dt>
+            <dd id="spWard"></dd>
+          </dl>
+        </div>
+
+        <div class="empty-state" id="emptyState">
+          <svg viewBox="0 0 24 24"><path d="M15 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm-9-2V7H4v3H1v2h3v3h2v-3h3v-2H6zm9 4c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+          <div>Select a patient from the table<br/>to begin a follow-up call</div>
+        </div>
+
+        <form id="callForm" action="/outboundCall" method="POST" style="display:none;">
+          <input type="hidden" id="formPatientName" name="patientName" />
+          <div class="form-group">
+            <label for="formPhone">Phone Number</label>
+            <input type="tel" id="formPhone" name="patientPhone" placeholder="+1XXXXXXXXXX" required />
+            <div class="hint">E.164 format — edit before calling if needed</div>
+          </div>
+          <button type="submit" class="call-btn" id="callBtn">
+            <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+            Place Follow-up Call
+          </button>
+        </form>
+      </div>
+
+      <!-- Flow Info -->
+      <div class="flow-panel">
+        <h3>Call Flow</h3>
+        <div class="flow-steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-text"><strong>Symptom Check</strong> — Fever, pain, breathing</div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-text"><strong>Medication Check</strong> — Prescription help</div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text"><strong>Appointment Check</strong> — Follow-up scheduled?</div>
+          </div>
+        </div>
+        <div class="nurse-note">
+          If patient reports symptoms or medication issues, the call transfers to the care team automatically.
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">Azure Communication Services &mdash; Healthcare Call Automation</div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast">
+    <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1-9.4 0-17-7.6-17-17 0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1L6.6 10.8z"/></svg>
+    <span id="toastMsg"></span>
+  </div>
+
+  <script>
+    const avatarColors = ['#0078d4','#28a745','#e07b00','#7b2ff2','#c0392b','#00897b','#5c6bc0','#e91e63'];
+    let patients = [];
+    let selectedId = null;
+
+    // Date display
+    document.getElementById('dateDisplay').textContent = new Date().toLocaleDateString('en-US', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+
+    // Load patients
+    async function loadPatients() {
+      const res = await fetch('/api/patients');
+      patients = await res.json();
+      renderTable(patients);
+      updateStats();
+    }
+
+    function daysSince(dateStr) {
+      const d = new Date(dateStr);
+      const now = new Date();
+      return Math.floor((now - d) / 86400000);
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = patients.length;
+      document.getElementById('statPending').textContent = patients.filter(p => p.status === 'pending').length;
+      document.getElementById('statCalled').textContent = patients.filter(p => p.status === 'called').length;
+      document.getElementById('statOverdue').textContent = patients.filter(p => daysSince(p.dischargeDate) > 3 && p.status === 'pending').length;
+    }
+
+    function renderTable(list) {
+      const tbody = document.getElementById('patientTableBody');
+      tbody.innerHTML = '';
+      list.forEach((p, i) => {
+        const days = daysSince(p.dischargeDate);
+        const initials = p.name.split(' ').map(w => w[0]).join('');
+        const color = avatarColors[i % avatarColors.length];
+        const statusClass = p.status === 'called' ? 'badge-called' : (days > 3 ? 'badge-urgent' : 'badge-pending');
+        const statusLabel = p.status === 'called' ? 'Called' : (days > 3 ? 'Overdue' : 'Pending');
+
+        const tr = document.createElement('tr');
+        tr.className = selectedId === p.id ? 'selected' : '';
+        tr.onclick = () => selectPatient(p);
+        tr.innerHTML = `
+          <td>
+            <div class="patient-name-cell">
+              <div class="avatar" style="background:${color}">${initials}</div>
+              <div class="patient-name-text">
+                <div class="pname">${p.name}</div>
+                <div class="pid">${p.id}</div>
+              </div>
+            </div>
+          </td>
+          <td>${p.diagnosis}</td>
+          <td>${p.ward}</td>
+          <td><span class="days-since">${days}d ago</span></td>
+          <td><span class="badge ${statusClass}">${statusLabel}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function selectPatient(p) {
+      selectedId = p.id;
+
+      // Show card
+      const card = document.getElementById('selectedPatientCard');
+      card.classList.add('visible');
+      document.getElementById('spName').textContent = p.name;
+      document.getElementById('spId').textContent = p.id;
+      document.getElementById('spDiagnosis').textContent = p.diagnosis;
+      document.getElementById('spPhysician').textContent = p.physician;
+      document.getElementById('spDischarge').textContent = new Date(p.dischargeDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('spWard').textContent = p.ward;
+
+      // Show form
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('callForm').style.display = 'block';
+      document.getElementById('formPatientName').value = p.name;
+      document.getElementById('formPhone').value = p.phone;
+
+      // Highlight row
+      renderTable(patients.filter(pp => matchesSearch(pp)));
+    }
+
+    function matchesSearch(p) {
+      const q = document.getElementById('searchInput').value.toLowerCase();
+      if (!q) return true;
+      return p.name.toLowerCase().includes(q) || p.id.toLowerCase().includes(q) ||
+             p.diagnosis.toLowerCase().includes(q) || p.ward.toLowerCase().includes(q);
+    }
+
+    // Search
+    document.getElementById('searchInput').addEventListener('input', () => {
+      renderTable(patients.filter(p => matchesSearch(p)));
+    });
+
+    // Form submit — show toast
+    document.getElementById('callForm').addEventListener('submit', (e) => {
+      const name = document.getElementById('formPatientName').value;
+      const phone = document.getElementById('formPhone').value;
+      if (!phone) { e.preventDefault(); return; }
+      showToast(`Placing follow-up call to ${name}...`);
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 4000);
+    }
+
+    loadPatients();
+  </script>
+</body>
+</html>
