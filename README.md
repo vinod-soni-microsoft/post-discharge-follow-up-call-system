@@ -1,82 +1,114 @@
-# Azure Communication Services - Call Automation Capstone Project
+# Post-Discharge Follow-up Call System
 
-Azure Communication Services enable developers to add communication capabilities to their applications.
+An AI-powered automated phone call system that checks on patients within 24-48 hours after hospital discharge. Built with **Azure Communication Services (ACS) Call Automation** and **Azure AI Services** for Text-to-Speech / Speech-to-Text.
 
-## 🎓 For Students
+The system calls discharged patients, asks three health-check questions using natural language voice, and automatically transfers to a nurse if the patient reports concerning symptoms or medication difficulties.
 
-This repository contains a **12-week capstone project** for university students to build a Call Automation system with AI integration.
-
-### 📚 Getting Started
-
-1. **[Student Quick Start Guide](./STUDENT_QUICK_START.md)** - Start here! Quick setup guide and overview
-2. **[12-Week Project Plan](./CAPSTONE_PROJECT_PLAN.md)** - Complete week-by-week plan with deliverables
-3. **[Weekly Progress Template](./WEEKLY_PROGRESS_TEMPLATE.md)** - Track your team's progress
-4. **[Technical Documentation](./CallAutomation_OutboundCalling/README.md)** - Detailed technical guide
-
-### 🚀 Quick Links
-
-- **Azure Documentation:** [Azure Communication Services](https://learn.microsoft.com/azure/communication-services/)
-- **Support:** Create an issue in this repository or contact your instructor
-- **Contributing:** See [CONTRIBUTING.md](./CONTRIBUTING.md)
-
-## 📋 Project Overview
-
-This capstone project guides students through building a real-world Call Automation application using:
-- **Azure Communication Services** for calling capabilities
-- **Azure AI Services** for Text-to-Speech and Speech-to-Text
-- **Node.js/TypeScript** for backend development
-- **Express.js** for web server
-- **Azure DevTunnels** for webhook integration
-
-### Learning Outcomes
-- ✅ Cloud-based communication systems
-- ✅ Azure services and APIs integration
-- ✅ AI-powered voice interactions
-- ✅ Production-ready telephony applications
-- ✅ Agile development methodologies
-
-## 🎯 Project Structure
+## How It Works
 
 ```
-acs-capstone/
-├── CAPSTONE_PROJECT_PLAN.md        # Complete 12-week plan
-├── STUDENT_QUICK_START.md          # Quick start guide for students
-├── WEEKLY_PROGRESS_TEMPLATE.md     # Progress tracking template
-├── CallAutomation_OutboundCalling/ # Main project code
-│   ├── README.md                   # Technical documentation
-│   ├── src/                        # Source code
-│   ├── package.json                # Dependencies
-│   └── tsconfig.json               # TypeScript configuration
-└── README.md                       # This file
+Patient receives call
+    │
+    ▼
+Symptom Check ──Yes──▶ Transfer to Nurse
+    │ No
+    ▼
+Medication Check ──Yes──▶ Transfer to Nurse
+    │ No
+    ▼
+Appointment Check ──No──▶ Remind & Goodbye
+    │ Yes
+    ▼
+  Goodbye
 ```
 
-## 👥 For Instructors
+The patient responds by **voice** (saying "Yes" / "No") or by pressing **DTMF tones** (1 = Yes, 2 = No).
 
-This project is designed for a 12-week academic semester with the following structure:
-- **Weeks 1-2:** Foundation & Setup
-- **Weeks 3-5:** Development Phase I (Core Implementation)
-- **Weeks 6-8:** Development Phase II (Advanced Features)
-- **Weeks 9-10:** Testing & Quality Assurance
-- **Weeks 11-12:** Finalization & Presentation
+## Features
 
-### Instructor Resources
-- **[Capstone Project Plan](./CAPSTONE_PROJECT_PLAN.md)** - Detailed weekly breakdowns and learning objectives
-- **[Grading Rubric](./INSTRUCTOR_GRADING_RUBRIC.md)** - Comprehensive assessment criteria and scoring guidelines
-- **[Weekly Progress Template](./WEEKLY_PROGRESS_TEMPLATE.md)** - Template for students to track progress
+- AI-powered voice conversations using Azure AI Text-to-Speech (`en-US-JennyNeural`)
+- Automatic speech recognition with DTMF fallback
+- Smart retry logic for unrecognized responses
+- Automatic nurse/care-team transfer when intervention is needed
+- Professional web dashboard with patient list, search, and one-click calling
+- Sample patient data for demo purposes
 
-## 🔧 Technical Requirements
+## Architecture
 
-- Node.js v14 or higher
-- Visual Studio Code
-- Azure account (student subscription available)
-- Git
-- Basic TypeScript/JavaScript knowledge
+| Component | Technology |
+|---|---|
+| Backend Server | Node.js + Express + TypeScript |
+| Calling SDK | `@azure/communication-call-automation` |
+| Voice AI | Azure AI Services (TTS / STT) |
+| Telephony | Azure Communication Services (phone numbers) |
+| Webhooks | Azure Dev Tunnels (local development) |
+| Frontend | Vanilla HTML / CSS / JavaScript dashboard |
 
-## 💰 Estimated Costs
+## Project Structure
 
-- Total project cost: $10-30 over 12 weeks
-- Daily development: ~$0.50-1.00
-- Students can use Azure for Students ($100 free credit)
+```
+post-discharge-follow-up-calls/
+├── README.md                          # This file
+├── CONTRIBUTING.md                    # Contribution guidelines
+├── CHANGELOG.md                       # Version history
+├── LICENSE.md                         # MIT License
+└── CallAutomation_OutboundCalling/    # Application code
+    ├── README.md                      # Detailed setup & configuration guide
+    ├── package.json                   # Dependencies and scripts
+    ├── tsconfig.json                  # TypeScript configuration
+    ├── .env.example                   # Environment variable template
+    ├── data/
+    │   └── patients.json              # Sample patient data
+    └── src/
+        ├── app.ts                     # Main server & call automation logic
+        └── webpage/
+            └── index.html             # Web dashboard UI
+```
+
+## Quick Start
+
+> **Full step-by-step instructions are in [CallAutomation_OutboundCalling/README.md](./CallAutomation_OutboundCalling/README.md)**
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) v18 or higher
+- An Azure account with an active subscription — [create one free](https://azure.microsoft.com/free/)
+- An **Azure Communication Services** resource with a purchased phone number
+- An **Azure AI Services** (multi-service) resource with a **custom domain** set
+- [Azure Dev Tunnels CLI](https://learn.microsoft.com/azure/developer/dev-tunnels/get-started) for local webhook tunnelling
+
+### Setup
+
+```bash
+# 1. Clone the repository
+git clone <repo-url>
+cd post-discharge-follow-up-calls/CallAutomation_OutboundCalling
+
+# 2. Install dependencies
+npm install
+
+# 3. Create your .env file from the template
+cp .env.example .env
+# Edit .env and fill in your Azure resource values
+
+# 4. Start a dev tunnel (in a separate terminal)
+devtunnel host -p 8080 --allow-anonymous
+
+# 5. Update CALLBACK_URI in .env with your tunnel URL
+
+# 6. Start the server
+npm run dev
+```
+
+Open `http://localhost:8080` in your browser, select a patient, and click **Place Follow-up Call**.
+
+## Contributing
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
+
+## License
+
+This project is licensed under the MIT License — see [LICENSE.md](./LICENSE.md) for details.
 
 ## 📖 Additional Resources
 

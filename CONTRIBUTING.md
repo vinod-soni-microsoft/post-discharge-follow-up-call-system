@@ -1,6 +1,6 @@
-# Contributing to [project-title]
+# Contributing to Post-Discharge Follow-up Call System
 
-This project welcomes contributions and suggestions.  Most contributions require you to agree to a
+We welcome contributions and suggestions. Most contributions require you to agree to a
 Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us
 the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
 
@@ -12,42 +12,45 @@ This project has adopted the [Microsoft Open Source Code of Conduct](https://ope
 For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
 contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
 
- - [Code of Conduct](#coc)
- - [Issues and Bugs](#issue)
- - [Feature Requests](#feature)
- - [Submission Guidelines](#submit)
+## How to Contribute
 
-## <a name="coc"></a> Code of Conduct
-Help us keep this project open and inclusive. Please read and follow our [Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
+- [Report Issues](#report-issues)
+- [Request Features](#request-features)
+- [Submit Pull Requests](#submit-pull-requests)
+- [Development Setup](#development-setup)
 
-## <a name="issue"></a> Found an Issue?
-If you find a bug in the source code or a mistake in the documentation, you can help us by
-[submitting an issue](#submit-issue) to the GitHub Repository. Even better, you can
-[submit a Pull Request](#submit-pr) with a fix.
+### Report Issues
 
-## <a name="feature"></a> Want a Feature?
-You can *request* a new feature by [submitting an issue](#submit-issue) to the GitHub
-Repository. If you would like to *implement* a new feature, please submit an issue with
-a proposal for your work first, to be sure that we can use it.
+If you find a bug or a problem with the documentation, [open an issue](../../issues) on GitHub. Include:
 
-* **Small Features** can be crafted and directly [submitted as a Pull Request](#submit-pr).
+- Steps to reproduce the problem
+- Expected vs. actual behavior
+- Relevant logs or error messages (redact any secrets or connection strings)
+- Your Node.js version (`node -v`) and OS
 
-## <a name="submit"></a> Submission Guidelines
+### Request Features
 
-### <a name="submit-issue"></a> Submitting an Issue
-Before you submit an issue, search the archive, maybe your question was already answered.
+[Open an issue](../../issues) describing the feature you'd like and why it would be useful. For larger changes, please discuss before starting work.
 
-If your issue appears to be a bug, and hasn't been reported, open a new issue.
-Help us to maximize the effort we can spend fixing issues and adding new
-features, by not reporting duplicate issues.  Providing the following information will increase the
-chances of your issue being dealt with quickly:
+### Submit Pull Requests
 
-* **Overview of the Issue** - if an error is being thrown a non-minified stack trace helps
-* **Version** - what version is affected (e.g. 0.1.2)
-* **Motivation for or Use Case** - explain what are you trying to do and why the current behavior is a bug for you
-* **Browsers and Operating System** - is this a problem with all browsers?
-* **Reproduce the Error** - provide a live example or a unambiguous set of steps
-* **Related Issues** - has a similar issue been reported before?
+1. Fork the repository
+2. Create a feature branch from `main`: `git checkout -b feature/my-change`
+3. Make your changes and test locally (see [Development Setup](#development-setup))
+4. Commit with a clear message describing the change
+5. Push and open a pull request against `main`
+
+### Development Setup
+
+```bash
+cd CallAutomation_OutboundCalling
+npm install
+cp .env.example .env
+# Fill in .env with your Azure resource values (see README)
+npm run dev
+```
+
+**Important:** Never commit `.env` files or any secrets. The `.gitignore` is configured to exclude them.
 * **Suggest a Fix** - if you can't fix the bug yourself, perhaps you can point to what might be
   causing the problem (line of code or commit)
 
